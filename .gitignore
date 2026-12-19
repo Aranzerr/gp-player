@@ -6,3 +6,6 @@ DerivedData/
 build/
 *.ipa
 .DS_Store
+artifacts/
+ipa_check/
+tmp_check.zip
