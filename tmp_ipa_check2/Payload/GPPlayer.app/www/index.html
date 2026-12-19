@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>GP Player</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toolbar">
+    <div id="transport-row">
+      <button id="btn-playpause">Play</button>
+      <button id="btn-stop">Stop</button>
+      <label>Speed
+        <input id="speed" type="range" min="25" max="150" value="100" step="5" />
+        <span id="speed-label">100%</span>
+      </label>
+      <button id="btn-metronome">Metronome: Off</button>
+      <button id="btn-loop">A-B Loop: Off</button>
+      <span id="loop-controls" class="loop-controls"></span>
+    </div>
+    <div id="tracks"></div>
+  </div>
+  <div id="viewport">
+    <div id="alphaTab"></div>
+  </div>
+  <script src="vendor/alphaTab/alphaTab.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
