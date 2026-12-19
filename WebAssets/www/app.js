@@ -26,6 +26,7 @@
   var loopEndTick = null;
   var loopActive = false;
   var metronomeOn = false;
+  var visibleTrackIndexes = new Set();
 
   var playPauseBtn = document.getElementById("btn-playpause");
   var stopBtn = document.getElementById("btn-stop");
@@ -101,7 +102,23 @@
     loopBtn.classList.remove("active");
   }
 
-  function renderTracks() {
+  // Which tracks' notation is actually drawn. Independent from mute/solo,
+  // which only affect audio. Defaults to "all tracks visible" on load.
+  function applyVisibleTracks() {
+    if (!api.score) {
+      return;
+    }
+    var tracks = api.score.tracks.filter(function (t) {
+      return visibleTrackIndexes.has(t.index);
+    });
+    if (tracks.length === 0) {
+      // never let the user hide every track at once
+      tracks = api.score.tracks;
+    }
+    api.renderTracks(tracks);
+  }
+
+  function rebuildTrackList() {
     tracksContainer.innerHTML = "";
     if (!api.score) {
       return;
@@ -114,6 +131,21 @@
         var label = document.createElement("span");
         label.textContent = track.name || ("Track " + (track.index + 1));
         row.appendChild(label);
+
+        var viewBtn = document.createElement("button");
+        viewBtn.textContent = "View";
+        viewBtn.title = "Show/hide this track's notation";
+        viewBtn.classList.toggle("active", visibleTrackIndexes.has(track.index));
+        viewBtn.addEventListener("click", function () {
+          if (visibleTrackIndexes.has(track.index)) {
+            visibleTrackIndexes.delete(track.index);
+          } else {
+            visibleTrackIndexes.add(track.index);
+          }
+          viewBtn.classList.toggle("active", visibleTrackIndexes.has(track.index));
+          applyVisibleTracks();
+        });
+        row.appendChild(viewBtn);
 
         var muteBtn = document.createElement("button");
         muteBtn.textContent = "Mute";
@@ -137,10 +169,29 @@
         });
         row.appendChild(soloBtn);
 
+        var volumeLabel = document.createElement("span");
+        volumeLabel.className = "vol-label";
+        volumeLabel.textContent = "100%";
+
+        var volumeInput = document.createElement("input");
+        volumeInput.type = "range";
+        volumeInput.className = "vol-slider";
+        volumeInput.min = "0";
+        volumeInput.max = "150";
+        volumeInput.step = "5";
+        volumeInput.value = "100";
+        volumeInput.addEventListener("input", function () {
+          var v = parseInt(volumeInput.value, 10);
+          volumeLabel.textContent = v + "%";
+          api.changeTrackVolume([track], v / 100);
+        });
+        row.appendChild(volumeInput);
+        row.appendChild(volumeLabel);
+
         tracksContainer.appendChild(row);
       });
     } catch (e) {
-      console.error("renderTracks failed", e);
+      console.error("rebuildTrackList failed", e);
     }
   }
 
@@ -160,7 +211,11 @@
 
   api.scoreLoaded.on(function () {
     resetLoopState();
-    renderTracks();
+    visibleTrackIndexes = new Set(api.score.tracks.map(function (t) {
+      return t.index;
+    }));
+    rebuildTrackList();
+    applyVisibleTracks();
   });
 
   api.error.on(function (err) {

@@ -77,3 +77,30 @@ html, body {
 #alphaTab {
   min-height: 100%;
 }
+
+/* AlphaTab creates the cursor/selection DOM elements itself but ships no
+   default visual styling for them - without these rules the cursor exists
+   but is fully transparent. Colors below match the app's accent blue. */
+.at-cursor-bar {
+  background: rgba(255, 242, 0, 0.15);
+}
+.at-cursor-beat {
+  background: rgba(10, 132, 255, 0.9);
+  width: 3px;
+}
+.at-selection div {
+  background: rgba(10, 132, 255, 0.25);
+}
+.at-highlight * {
+  fill: #0a84ff !important;
+  stroke: #0a84ff !important;
+}
+
+.track-row input[type="range"].vol-slider {
+  width: 70px;
+}
+.track-row .vol-label {
+  font-size: 12px;
+  min-width: 34px;
+  text-align: right;
+}
