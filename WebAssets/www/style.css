@@ -7,15 +7,23 @@ html, body {
   color: #eee;
   font-family: -apple-system, system-ui, sans-serif;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 #toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #1c1c1e;
+  border-bottom: 1px solid #333;
+}
+#transport-row {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 10px 14px;
-  background: #1c1c1e;
-  border-bottom: 1px solid #333;
 }
 #toolbar button {
   background: #2c2c2e;
@@ -39,7 +47,6 @@ html, body {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin-left: auto;
 }
 .track-row {
   display: flex;
@@ -62,13 +69,10 @@ html, body {
   font-size: 12px;
 }
 #viewport {
-  position: absolute;
-  top: 58px;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: 1 1 auto;
   overflow: auto;
   background: #ffffff;
+  position: relative;
 }
 #alphaTab {
   min-height: 100%;

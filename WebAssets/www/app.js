@@ -12,7 +12,9 @@
     player: {
       enablePlayer: true,
       enableCursor: true,
+      enableAnimatedBeatCursor: true,
       enableUserInteraction: true,
+      scrollMode: "Continuous",
       soundFont: "vendor/alphaTab/soundfont/sonivox.sf2",
       scrollElement: document.getElementById("viewport")
     }
@@ -20,10 +22,9 @@
 
   var api = new window.alphaTab.AlphaTabApi(document.getElementById("alphaTab"), settings);
 
-  var lastTick = 0;
-  var loopState = 0; // 0 = idle, 1 = A marked, 2 = looping A-B
   var loopStartTick = null;
   var loopEndTick = null;
+  var loopActive = false;
   var metronomeOn = false;
 
   var playPauseBtn = document.getElementById("btn-playpause");
@@ -55,14 +56,19 @@
     metronomeBtn.classList.toggle("active", metronomeOn);
   });
 
+  // A-B loop, driven by api.tickPosition (works while playing, paused or
+  // stopped) instead of the playback-position event, which only fires
+  // while the transport is actually running.
   loopBtn.addEventListener("click", function () {
-    if (loopState === 0) {
-      loopStartTick = lastTick;
-      loopState = 1;
-      loopBtn.textContent = "A-B Loop: set B...";
+    if (!loopActive && loopStartTick === null) {
+      loopStartTick = api.tickPosition;
+      loopBtn.textContent = "A-B Loop: tap to set B";
       loopBtn.classList.add("active");
-    } else if (loopState === 1) {
-      loopEndTick = lastTick;
+      return;
+    }
+
+    if (!loopActive && loopStartTick !== null) {
+      loopEndTick = api.tickPosition;
       if (loopEndTick <= loopStartTick) {
         var tmp = loopStartTick;
         loopStartTick = loopEndTick;
@@ -70,64 +76,82 @@
       }
       api.playbackRange = { startTick: loopStartTick, endTick: loopEndTick };
       api.isLooping = true;
-      loopState = 2;
-      loopBtn.textContent = "A-B Loop: On";
-    } else {
-      api.isLooping = false;
-      api.playbackRange = null;
-      loopState = 0;
-      loopBtn.textContent = "A-B Loop: Off";
-      loopBtn.classList.remove("active");
-    }
-  });
-
-  function renderTracks() {
-    tracksContainer.innerHTML = "";
-    if (!api.score) {
+      api.tickPosition = loopStartTick;
+      loopActive = true;
+      loopBtn.textContent = "A-B Loop: On (tap to clear)";
       return;
     }
-    api.score.tracks.forEach(function (track) {
-      var row = document.createElement("div");
-      row.className = "track-row";
 
-      var label = document.createElement("span");
-      label.textContent = track.name || ("Track " + (track.index + 1));
-      row.appendChild(label);
-
-      var muteBtn = document.createElement("button");
-      muteBtn.textContent = "Mute";
-      muteBtn.addEventListener("click", function () {
-        var isMuted = !track.playbackInfo.isMute;
-        api.changeTrackMute([track], isMuted);
-        muteBtn.classList.toggle("active", isMuted);
-      });
-      row.appendChild(muteBtn);
-
-      var soloBtn = document.createElement("button");
-      soloBtn.textContent = "Solo";
-      soloBtn.addEventListener("click", function () {
-        var isSolo = !track.playbackInfo.isSolo;
-        api.changeTrackSolo([track], isSolo);
-        soloBtn.classList.toggle("active", isSolo);
-      });
-      row.appendChild(soloBtn);
-
-      tracksContainer.appendChild(row);
-    });
-  }
-
-  function resetLoopState() {
-    loopState = 0;
+    api.isLooping = false;
+    api.playbackRange = null;
     loopStartTick = null;
     loopEndTick = null;
+    loopActive = false;
+    loopBtn.textContent = "A-B Loop: Off";
+    loopBtn.classList.remove("active");
+  });
+
+  function resetLoopState() {
+    loopStartTick = null;
+    loopEndTick = null;
+    loopActive = false;
     api.isLooping = false;
     api.playbackRange = null;
     loopBtn.textContent = "A-B Loop: Off";
     loopBtn.classList.remove("active");
   }
 
-  api.playerPositionChanged.on(function (e) {
-    lastTick = e.currentTick;
+  function renderTracks() {
+    tracksContainer.innerHTML = "";
+    if (!api.score) {
+      return;
+    }
+    try {
+      api.score.tracks.forEach(function (track) {
+        var row = document.createElement("div");
+        row.className = "track-row";
+
+        var label = document.createElement("span");
+        label.textContent = track.name || ("Track " + (track.index + 1));
+        row.appendChild(label);
+
+        var muteBtn = document.createElement("button");
+        muteBtn.textContent = "Mute";
+        var isMuted = !!(track.playbackInfo && track.playbackInfo.isMute);
+        muteBtn.classList.toggle("active", isMuted);
+        muteBtn.addEventListener("click", function () {
+          isMuted = !isMuted;
+          api.changeTrackMute([track], isMuted);
+          muteBtn.classList.toggle("active", isMuted);
+        });
+        row.appendChild(muteBtn);
+
+        var soloBtn = document.createElement("button");
+        soloBtn.textContent = "Solo";
+        var isSolo = !!(track.playbackInfo && track.playbackInfo.isSolo);
+        soloBtn.classList.toggle("active", isSolo);
+        soloBtn.addEventListener("click", function () {
+          isSolo = !isSolo;
+          api.changeTrackSolo([track], isSolo);
+          soloBtn.classList.toggle("active", isSolo);
+        });
+        row.appendChild(soloBtn);
+
+        tracksContainer.appendChild(row);
+      });
+    } catch (e) {
+      console.error("renderTracks failed", e);
+    }
+  }
+
+  // Tap a note/beat to move the playback cursor there - lets you choose
+  // where to start playing from, whether stopped, paused or playing.
+  api.beatMouseDown.on(function (beat) {
+    try {
+      api.tickPosition = beat.absolutePlaybackStart;
+    } catch (e) {
+      console.error("seek on tap failed", e);
+    }
   });
 
   api.playerStateChanged.on(function (e) {
@@ -142,6 +166,16 @@
   api.error.on(function (err) {
     console.error("alphaTab error", err);
   });
+
+  // The WKWebView content area can settle/resize slightly after first
+  // load (safe-area insets, rotation). Re-render once shortly after load
+  // so the cursor overlay and layout are measured against the final size.
+  window.addEventListener("resize", function () {
+    api.render();
+  });
+  setTimeout(function () {
+    api.render();
+  }, 300);
 
   // Called from native Swift side after the user picks a file in the Files app.
   window.loadGPFileFromNative = function (base64Data, fileName) {

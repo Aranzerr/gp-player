@@ -8,14 +8,16 @@
 </head>
 <body>
   <div id="toolbar">
-    <button id="btn-playpause">Play</button>
-    <button id="btn-stop">Stop</button>
-    <label>Speed
-      <input id="speed" type="range" min="25" max="150" value="100" step="5" />
-      <span id="speed-label">100%</span>
-    </label>
-    <button id="btn-metronome">Metronome: Off</button>
-    <button id="btn-loop">A-B Loop: Off</button>
+    <div id="transport-row">
+      <button id="btn-playpause">Play</button>
+      <button id="btn-stop">Stop</button>
+      <label>Speed
+        <input id="speed" type="range" min="25" max="150" value="100" step="5" />
+        <span id="speed-label">100%</span>
+      </label>
+      <button id="btn-metronome">Metronome: Off</button>
+      <button id="btn-loop">A-B Loop: Off</button>
+    </div>
     <div id="tracks"></div>
   </div>
   <div id="viewport">
