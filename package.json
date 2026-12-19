@@ -1,0 +1,12 @@
+{
+  "name": "gpplayer-assets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build assets (AlphaTab vendor bundle) for the GPPlayer iOS app WebView",
+  "scripts": {
+    "copy-assets": "node scripts/copy-alphatab-assets.js"
+  },
+  "dependencies": {
+    "@coderline/alphatab": "*"
+  }
+}

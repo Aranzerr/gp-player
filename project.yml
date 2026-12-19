@@ -1,0 +1,35 @@
+name: GPPlayer
+options:
+  bundleIdPrefix: com.saaya.gpplayer
+  deploymentTarget:
+    iOS: "15.0"
+  developmentLanguage: en
+targets:
+  GPPlayer:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Sources/GPPlayer
+      - path: WebAssets/www
+        type: folder
+        buildPhase: resources
+    info:
+      path: Sources/GPPlayer/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDisplayName: GP Player
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.saaya.gpplayer
+        TARGETED_DEVICE_FAMILY: "2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO

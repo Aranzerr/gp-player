@@ -1,0 +1,8 @@
+node_modules/
+WebAssets/www/vendor/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+build/
+*.ipa
+.DS_Store
