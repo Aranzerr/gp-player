@@ -104,3 +104,41 @@ html, body {
   min-width: 34px;
   text-align: right;
 }
+
+/* Persistent A/B loop point markers - vertical lines drawn over the
+   notation, independent of the moving playback cursor. */
+.loop-marker {
+  position: absolute;
+  width: 3px;
+  pointer-events: none;
+  z-index: 1001;
+}
+.loop-marker-a {
+  background: rgba(52, 199, 89, 0.9);
+}
+.loop-marker-b {
+  background: rgba(255, 69, 58, 0.9);
+}
+
+.loop-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nudge-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #1c1c1e;
+  border: 1px solid #3a3a3c;
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+.nudge-label {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.nudge-group button {
+  padding: 4px 8px;
+  font-size: 12px;
+}
