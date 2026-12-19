@@ -1,0 +1,75 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install JS dependencies
+        run: npm install
+
+      - name: Copy AlphaTab web assets
+        run: npm run copy-assets
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned .app
+        run: |
+          set -eo pipefail
+          xcodebuild \
+            -project GPPlayer.xcodeproj \
+            -scheme GPPlayer \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Locate built .app
+        run: find build -iname "*.app" -maxdepth 6
+
+      - name: Package IPA
+        run: |
+          set -eo pipefail
+          APP_PATH=$(find build -iname "GPPlayer.app" -maxdepth 6 | head -n 1)
+          echo "Using app at: $APP_PATH"
+          mkdir -p ipa_root/Payload
+          cp -R "$APP_PATH" ipa_root/Payload/
+          cd ipa_root
+          zip -r ../GPPlayer-unsigned.ipa Payload
+          cd ..
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GPPlayer-unsigned-ipa
+          path: GPPlayer-unsigned.ipa
+
+      - name: Upload raw .app (fallback / debugging)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GPPlayer-app-bundle
+          path: build/Build/Products/Release-iphoneos/
+          if-no-files-found: ignore
