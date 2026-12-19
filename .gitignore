@@ -13,3 +13,10 @@ tmp_check.zip
 tmp_check.ps1
 tmp_ipa_check.zip
 tmp_ipa_check/
+
+# Local debug/scratch files (not part of the app)
+tmp_ipa_check*/
+tmp_ipa_check*.zip
+*.ps1
+scripts/
+
