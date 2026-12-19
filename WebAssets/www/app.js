@@ -3,7 +3,8 @@
 
   var settings = {
     core: {
-      fontDirectory: "vendor/alphaTab/font/"
+      fontDirectory: "vendor/alphaTab/font/",
+      useWorkers: false
     },
     display: {
       staveProfile: "Default"
